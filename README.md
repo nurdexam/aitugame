@@ -1,36 +1,125 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ANON SKIES
 
-## Getting Started
+Мультиплеерная 3D-игра в браузере: воксельный летающий остров, курьер в маске и шесть девушек, которым можно вручить воздушный шар.
 
-First, run the development server:
+Стек: Next.js, TypeScript, Tailwind CSS, Three.js, Motion, GSAP, WebSocket (`ws`).
+
+## Запуск
+
+Нужен Node.js 20.9 или новее.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Открой http://localhost:3000. Для быстрой сборки: `npm run build`, затем `npm start`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Друзья в той же Wi-Fi сети заходят по адресу, который сервер печатает в консоли. Если у них не открывается, разреши Node.js в брандмауэре Windows. Другой порт в PowerShell: `$env:PORT=4000; npm run dev`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Управление
 
-## Learn More
+| Клавиша | Действие |
+| --- | --- |
+| W A S D | ходить |
+| Shift | бежать |
+| Пробел | прыгать |
+| Мышь | крутить камеру |
+| E или R | вручить шар девушке в радиусе 3 блоков, ещё раз — отпустить раньше |
+| F | поговорить с девушкой рядом; ответы — 1–4 или мышь |
+| Q | жест: зависит от настроения и отношений |
+| H | обнять (от уровня «Близкая подруга») |
+| Z | поцеловать в щёку (только «Пара») |
+| J | журнал отношений и квестов |
+| ЛКМ или V | удар клинком; три подряд складываются в комбо |
+| X | ульта «Вихрь», когда заполнена шкала |
+| ПКМ или G | бросить посылку |
+| C | рывок (после изучения) |
+| B | войти на арену или выйти |
+| T | дело: предприятия, контракты, кузница, перерождение |
+| K | дерево улучшений |
+| P | мирный режим |
+| M | звук |
+| Esc | отпустить мышь |
 
-To learn more about Next.js, take a look at the following resources:
+## Воздушный подъём и подколка
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+`idle → inflating (1,2 с) → floating (10 с) → returning → idle`, затем кулдаун 4 секунды. Во время полёта прыжок выше и падение мягче.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Слой | Файл |
+| --- | --- |
+| Автомат, таймеры, кулдаун, выбор реплик | `game/shared/balloonRide.ts` |
+| Физика троса: высота, стены, потолок | `game/shared/tether.ts` |
+| Шар, трос, лоскутки | `game/client/balloonRideView.ts` |
+| Таймер и кулдаун на экране | `components/Hud.tsx` |
 
-## Deploy on Vercel
+Точки интеграции: `NpcSim.interact`, `playerLeft`, `playerRespawned` на сервере и `BalloonRideView.update` в кадре клиента. Тесты: `npm test`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Отношения, диалоги и квесты
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Логика в `game/social` не зависит от Three.js, React и сети. Данные лежат отдельно, в `game/social/data`:
+
+| Файл | Что в нём |
+| --- | --- |
+| `companions.ts` | кто какого характера |
+| `personalities.ts` | реакции характера: множители прироста и потерь, настроение |
+| `dialogues.ts` | графы диалогов |
+| `quests.ts`, `places.ts` | квесты, предметы, места |
+| `barks.ts` | реплики во время прогулки, простоя, падения |
+| `gestures.ts` | таблица жестов для Q |
+| `actions.ts` | как поступки влияют на отношения |
+
+Пороги уровней — `LEVEL_RULES` в `relationship.ts`. Уровень «Пара» требует ещё и согласия в диалоге. Прогресс у каждого игрока свой и хранится в его браузере.
+
+**Новая реплика прогулки:** добавь строку в `barks.ts`.
+
+**Новый диалог:** добавь объект в `dialogues.ts`.
+
+```ts
+{
+  id: 'mika:storm', companions: ['mika'], priority: 50, once: true,
+  when: { minLevel: 'friend', questDone: ['mika_letters'] },
+  nodes: {
+    start: {
+      say: 'Видел тучу? Она должна мне денег.',
+      choices: [
+        { text: 'Стребуем вместе', tone: 'joke', effects: { trust: 5, affection: 5, flags: ['mika:storm'], emote: 'laugh' }, next: 'end' },
+      ],
+    },
+    end: { say: 'Команда мечты!' },
+  },
+}
+```
+
+Флаги из `flags` персонаж помнит: проверяй их в `when.flags` или `when.notFlags`.
+
+**Новый квест:** опиши его в `quests.ts` и добавь разговоры «взять» и «сдать» через `questTalk` в `dialogues.ts`.
+
+**Подписка на события:** `system.bus.on('level', (e) => …)`. Есть `stats`, `level`, `mood`, `emote`, `bark`, `dialogue`, `quest`, `progress`.
+
+`npm test` найдёт опечатки в id, потерянные узлы и предметы, до которых нельзя дойти.
+
+## Прокачка, PvP и арена
+
+Опыт дают квесты, полные полёты, нокауты, победы на арене и манекены (до 5 уровня). Уровней 20, за каждый новый — очко навыка. На площади драться нельзя.
+
+Арена (B): каждый за себя, до 10 нокаутов или 3 минуты, нужно от двух игроков.
+
+- `game/rpg/tycoon.ts` — предприятия, цены, контракты, кузница, перерождение
+- `game/rpg/skills.ts` — дерево и характеристики
+- `game/rpg/profile.ts` — уровни и награды `XP`
+- `game/rpg/combat.ts` — бой, считается на сервере
+- `game/rpg/arena.ts` — матч, `ARENA_GOAL` и время раунда
+
+## Где что лежит
+
+- `server/index.ts` — Next.js и WebSocket `/ws` на одном порту, 20 тиков в секунду
+- `game/shared` — общий код: мир, физика, AI девушек, протокол
+- `game/client` — рендер, модели, анимации, камера, сеть, звук
+- `components` — меню и интерфейс
+
+Реплики девушек и радиусы AI — в начале `game/shared/npc.ts`, внешность — `LOOKS` в `game/client/models.ts`, длительность полёта — `FLOAT_MS`, кулдаун — `COOLDOWN_MS` в `game/shared/balloonRide.ts`.
+
+## Хостинг
+
+Нужен постоянный Node-процесс (VPS, Railway, Render). Serverless-хостинг вроде Vercel не подойдёт: сервер держит общий мир в памяти.
