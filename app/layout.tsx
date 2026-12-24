@@ -4,8 +4,8 @@ import "@fontsource-variable/rubik";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ANON SKIES",
-  description: "Мультиплеерная воксельная игра на летающем острове",
+  title: "Жизнь студента AITU",
+  description: "Мультиплеерный открытый город Astana IT University",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

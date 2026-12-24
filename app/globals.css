@@ -1,25 +1,21 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #2b2740;
-  --color-paper: #fff6e6;
-  --color-coral: #f2705f;
-  --color-mint: #6fc9a0;
-  --color-sun: #ffcf5c;
+  --color-ink: #14181d;
+  --color-panel: #1c2229;
+  --color-paper: #f1efe9;
+  --color-line: #ffc928;
+  --color-aitu: #2f8fd6;
+  --color-bad: #ef5548;
+  --color-good: #63d08b;
   --font-display: "Unbounded", sans-serif;
   --font-sans: "Rubik Variable", sans-serif;
 }
 
-html, body { height: 100%; overflow: hidden; background: #f6dcc6; color: var(--color-ink); font-family: var(--font-sans); }
+html, body { height: 100%; overflow: hidden; background: #aebccb; color: var(--color-paper); font-family: var(--font-sans); }
 
-.label { position: absolute; left: 0; top: 0; display: none; white-space: nowrap; will-change: transform; }
-.tag { padding: 2px 8px; font-size: 12px; font-weight: 600; color: var(--color-paper); background: rgb(43 39 64 / .72); border-radius: 4px; }
-.tag-girl { background: rgb(43 39 64 / .55); }
-.bubble { width: max-content; max-width: 230px; white-space: normal; text-align: center; padding: 7px 11px; font-size: 14px; font-weight: 500; line-height: 1.25; color: var(--color-ink); background: var(--color-paper); border-radius: 10px 10px 10px 2px; box-shadow: 0 3px 0 rgb(43 39 64 / .25); }
-
-.hpbar { display: block; height: 5px; margin-top: 3px; border-radius: 3px; background: rgb(255 255 255 / .25); overflow: hidden; }
-.hpbar i { display: block; height: 100%; background: var(--color-coral); }
-.dmg { font-family: var(--font-display); font-weight: 800; font-size: 20px; color: #fff; text-shadow: 0 2px 0 var(--color-ink), 0 0 4px var(--color-ink); }
-.dmg-big { font-size: 32px; color: var(--color-sun); }
-.hurt { box-shadow: inset 0 0 120px 30px var(--color-coral); opacity: 0; animation: hurt .45s ease-out; }
-@keyframes hurt { from { opacity: .75; } to { opacity: 0; } }
+.label { position: absolute; left: 0; top: 0; display: none; white-space: nowrap; will-change: transform; padding: 1px 7px; font-size: 13px; font-weight: 600; color: #fff; background: rgb(20 24 29 / .6); border-radius: 3px; }
+.hud-text { text-shadow: 0 1px 2px rgb(0 0 0 / .85), 0 0 6px rgb(0 0 0 / .45); }
+.hurt { box-shadow: inset 0 0 140px 30px var(--color-bad); opacity: 0; animation: hurt .5s ease-out; }
+@keyframes hurt { from { opacity: .7; } to { opacity: 0; } }
+.scroll { scrollbar-width: thin; scrollbar-color: #4a545f transparent; }
